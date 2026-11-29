@@ -121,12 +121,13 @@ spec:
             - "--web.enable-lifecycle"
           ports:
             - containerPort: 9090
+          # 512Mi 에서는 히스토그램 대시보드 쿼리 중 메모리가 limit 에 붙어 GC 로 CPU 를 다 쓰고 응답하지 못했고 OOMKilled 도 났다(BACKEND-303).
           resources:
             requests:
               memory: "256Mi"
               cpu: "200m"
             limits:
-              memory: "512Mi"
+              memory: "1Gi"
               cpu: "500m"
           volumeMounts:
             - name: prometheus-config
@@ -380,7 +381,7 @@ spec:
               cpu: "100m"
             limits:
               memory: "256Mi"
-              cpu: "200m"
+              cpu: "500m"
           volumeMounts:
             - name: grafana-datasources
               mountPath: /etc/grafana/provisioning/datasources
@@ -392,7 +393,7 @@ spec:
               mountPath: /var/lib/grafana/dashboards
             - name: grafana-storage
               mountPath: /var/lib/grafana
-          # CPU limit 200m 에서는 기동(HTTP 포트가 열리기까지)에 45~55초가 걸린다.
+          # CPU limit 200m 이던 때는 기동(HTTP 포트가 열리기까지)에 45~55초가 걸렸다. limit 을 500m 로 올린 뒤에도 안전하게 그대로 둔다.
           # liveness 는 약 50초 안에 포트가 안 열리면 죽이므로, 기동이 끝날 때까지(최대 3분) liveness 를 미룬다.
           startupProbe:
             httpGet:
