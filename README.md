@@ -417,7 +417,7 @@ Next 로그인·콜백·세션 쿠키 프록시는 별도 연결 작업입니다
 Kustomization에 포함하지 않고 운영자가 직접 적용합니다.
 
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: Google Web application 클라이언트 자격증명
-- `ADMIN_OAUTH_REDIRECT_URI`: 브라우저가 접근할 수 있는 외부 콜백. Google 등록값과 정확히 일치
+- `ADMIN_OAUTH_REDIRECT_URI`: 브라우저가 접근할 수 있는 외부 콜백(`https://<외부 호스트>/admin/login/oauth2/code/google`). Google 등록값과 정확히 일치
 
 Secret이 없으면 Pod는 시작하지 않으며, 설정 변경 후에는 Deployment를 재시작해야 합니다.
 DB 연결은 API와 같은 postgres 공통 설정을 사용합니다. 기존 `neki-secrets`의
