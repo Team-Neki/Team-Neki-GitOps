@@ -328,6 +328,61 @@ data:
                     - evaluator:
                         type: gt
                         params: [0]
+      # prod API p95 응답시간이 5분 동안 1초를 넘으면 알림 (BACKEND-308)
+      # model 은 env 치환을 거치지 않으므로(Grafana 10.1 QueryV1.mapToModel 이 Raw 사용) $A, $B 를 그대로 쓴다
+      - orgId: 1
+        name: neki-prod-latency
+        folder: neki-prod
+        interval: 1m
+        rules:
+          - uid: neki-prod-api-p95-latency
+            title: neki-prod API p95 응답시간 1s 초과
+            condition: C
+            for: 5m
+            noDataState: OK
+            execErrState: Error
+            labels:
+              severity: warning
+              service: neki-api
+            annotations:
+              summary: "prod API p95 응답시간이 5분 동안 1초를 넘음"
+              description: "최근 5분 창의 p95 가 1초를 넘고 같은 5분 동안 요청이 20건 이상일 때 울린다. /actuator, /file/image 요청은 뺀다. uri 별 원인은 Neki API APM 대시보드의 엔드포인트별 p95 에서 확인한다: https://yapp-monitoring.suitestudy.com:4641/d/neki-api-apm?orgId=1"
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: PBFA97CFB590B2093
+                model:
+                  datasource:
+                    type: prometheus
+                    uid: PBFA97CFB590B2093
+                  expr: 'histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{application="neki", namespace="prod", uri!~"/actuator.*|/file/image/.*"}[5m])))'
+                  instant: true
+                  range: false
+                  refId: A
+              - refId: B
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: PBFA97CFB590B2093
+                model:
+                  datasource:
+                    type: prometheus
+                    uid: PBFA97CFB590B2093
+                  expr: 'sum(increase(http_server_requests_seconds_count{application="neki", namespace="prod", uri!~"/actuator.*|/file/image/.*"}[5m]))'
+                  instant: true
+                  range: false
+                  refId: B
+              - refId: C
+                datasourceUid: __expr__
+                model:
+                  datasource:
+                    type: __expr__
+                    uid: __expr__
+                  type: math
+                  expression: "$A > 1 && $B >= 20"
+                  refId: C
 ---
 # Grafana Deployment
 # 저장소(/var/lib/grafana: grafana.db 의 계정·서비스 계정 토큰·알림 상태)는 local-path PVC 다.
