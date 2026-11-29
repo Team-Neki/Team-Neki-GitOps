@@ -25,7 +25,7 @@ spec:
       containers:
         - name: neki-admin-api
           # 첫 workflow 실행이 실제 sha-<commit> 태그로 교체한다. bootstrap 이미지는 없다.
-          image: ghcr.io/team-neki/neki-admin-api:sha-9b70892e36a855907d2c4e03e6e88d9b320e462c-run-46308495680-attempt-1
+          image: ghcr.io/team-neki/neki-admin-api:sha-8cb45cf2c5f5ef01ddb22f0d25ce0cd4f7dd0913-run-46310198736-attempt-1
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
