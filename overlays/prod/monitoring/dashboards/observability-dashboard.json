@@ -36,7 +36,7 @@
       "gridPos": { "h": 4, "w": 6, "x": 0, "y": 1 },
       "id": 1,
       "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "auto" },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" }, "expr": "avg(system_cpu_usage{namespace=\"$namespace\", pod=~\"$pod\"}) * 100", "legendFormat": "CPU", "refId": "A" }],
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" }, "expr": "avg(system_cpu_usage{namespace=\"$namespace\", application=\"neki\", pod=~\"$pod\"}) * 100", "legendFormat": "CPU", "refId": "A" }],
       "title": "평균 CPU 사용률",
       "type": "stat"
     },
@@ -54,7 +54,7 @@
       "gridPos": { "h": 4, "w": 6, "x": 6, "y": 1 },
       "id": 2,
       "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "auto" },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" }, "expr": "avg(jvm_memory_used_bytes{namespace=\"$namespace\", area=\"heap\", pod=~\"$pod\"}) / avg(jvm_memory_max_bytes{namespace=\"$namespace\", area=\"heap\", pod=~\"$pod\"}) * 100", "legendFormat": "Heap", "refId": "A" }],
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" }, "expr": "avg(jvm_memory_used_bytes{namespace=\"$namespace\", application=\"neki\", area=\"heap\", pod=~\"$pod\"}) / avg(jvm_memory_max_bytes{namespace=\"$namespace\", application=\"neki\", area=\"heap\", pod=~\"$pod\"}) * 100", "legendFormat": "Heap", "refId": "A" }],
       "title": "평균 Heap 사용률",
       "type": "stat"
     },
@@ -72,7 +72,7 @@
       "gridPos": { "h": 4, "w": 6, "x": 12, "y": 1 },
       "id": 3,
       "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "auto" },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" }, "expr": "sum(rate(http_server_requests_seconds_count{namespace=\"$namespace\", pod=~\"$pod\"}[1m]))", "legendFormat": "RPS", "refId": "A" }],
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" }, "expr": "sum(rate(http_server_requests_seconds_count{namespace=\"$namespace\", application=\"neki\", pod=~\"$pod\"}[1m]))", "legendFormat": "RPS", "refId": "A" }],
       "title": "총 요청률 (RPS)",
       "type": "stat"
     },
@@ -92,7 +92,7 @@
       "gridPos": { "h": 4, "w": 6, "x": 18, "y": 1 },
       "id": 4,
       "options": { "cellHeight": "sm", "footer": { "countRows": false, "fields": "", "reducer": ["sum"], "show": false }, "showHeader": true, "sortBy": [{ "desc": true, "displayName": "횟수" }] },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" }, "expr": "sum by (status) (increase(http_server_requests_seconds_count{namespace=\"$namespace\", pod=~\"$pod\", status=~\"4..\"}[1h]))", "format": "table", "instant": true, "refId": "A" }],
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" }, "expr": "sum by (status) (increase(http_server_requests_seconds_count{namespace=\"$namespace\", application=\"neki\", pod=~\"$pod\", status=~\"4..\"}[1h]))", "format": "table", "instant": true, "refId": "A" }],
       "title": "4xx 에러 (1시간)",
       "type": "table",
       "transformations": [
