@@ -17,8 +17,9 @@ data:
         static_configs:
           - targets: ['localhost:9090']
 
-      # Spring Boot 애플리케이션 메트릭 (prod: neki-prod, staging: yapp-app-staging)
-      # 두 환경 모두 application="neki" 태그를 쓰므로 대시보드는 namespace 레이블로 환경을 구분한다
+      # Spring Boot 애플리케이션 메트릭 (prod: neki-prod, staging: yapp-app-staging, 어드민: neki-admin-api)
+      # API 는 두 환경 모두 application="neki" 태그를 쓰므로 대시보드는 namespace 레이블로 환경을 구분한다
+      # 어드민은 application="neki-admin" 태그라 application="neki" 로 거르는 API 대시보드에 섞이지 않는다
       - job_name: 'spring-boot'
         metrics_path: '/actuator/prometheus'
         kubernetes_sd_configs:
@@ -30,7 +31,7 @@ data:
         relabel_configs:
           - source_labels: [__meta_kubernetes_service_name]
             action: keep
-            regex: neki-prod-service|yapp-app-staging-service
+            regex: neki-prod-service|yapp-app-staging-service|neki-admin-api-service
           - source_labels: [__meta_kubernetes_endpoint_port_name]
             action: keep
             regex: http
