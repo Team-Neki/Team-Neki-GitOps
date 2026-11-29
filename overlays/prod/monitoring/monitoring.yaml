@@ -499,9 +499,14 @@ data:
           index:
             prefix: index_
             period: 24h
+    # 로그가 하루 약 9MB 라 기본값(30분 분할 x 16 샤드)은 하위 쿼리 오버헤드만 남는다.
+    # 12시간 집계가 하위 쿼리 400개로 쪼개져 CPU limit 에 걸리고, 24시간 이상은 Grafana 30초 타임아웃에 걸렸다(BACKEND-303).
+    # 로그가 하루 수 GB 로 늘면 두 값을 기본값으로 되돌린다.
     limits_config:
       retention_period: 168h
+      split_queries_by_interval: 24h
     query_range:
+      parallelise_shardable_queries: false
       align_queries_with_step: true
       max_retries: 5
       cache_results: true
