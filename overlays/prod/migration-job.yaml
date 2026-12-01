@@ -1,0 +1,44 @@
+# prod DB 에 Flyway 마이그레이션을 적용하는 one-shot Job (Team-Neki-Server apps/migration).
+# 이름·이미지는 Team-Neki-Server 의 deploy-migration-prod.yml 이 바꾼다. 손으로 고치지 않는다.
+# - Job template 은 바꿀 수 없어 실행마다 이름을 바꾸고(neki-migration-<sha>-<run>), 이전 Job 은 ArgoCD 가 prune 한다
+# - suspend: true 는 처음 넣을 때의 자리표시다 (아직 이미지가 없다). 첫 실행에서 워크플로가 false 로 바꾼다
+# - ttlSecondsAfterFinished 를 두지 않는다. 끝난 Job 이 지워지면 selfHeal 이 다시 만들어 한 번 더 돈다
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: neki-migration-bootstrap
+  namespace: prod
+  labels:
+    app: neki-migration
+spec:
+  suspend: true
+  # 실패하면 다시 돌리지 않는다. 원인을 고친 뒤 워크플로를 다시 실행한다
+  backoffLimit: 0
+  # lock 대기 등으로 멈추면 15분 뒤 끝낸다. 연결이 끊기면 진행 중이던 마이그레이션 트랜잭션은 롤백된다
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels:
+        app: neki-migration
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: migration
+        image: ghcr.io/team-neki/neki-migration:bootstrap
+        env:
+        - name: TZ
+          value: "Asia/Seoul"
+        - name: SPRING_PROFILES_ACTIVE
+          value: "prod"
+        - name: JASYPT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: neki-secrets
+              key: jasypt-password
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
