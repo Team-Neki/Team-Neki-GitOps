@@ -24,7 +24,7 @@ spec:
     spec:
       containers:
       - name: neki-prod
-        image: ghcr.io/team-neki/neki-api:1.0.0-999ac24
+        image: ghcr.io/team-neki/neki-api:1.0.0-1c13fec
         imagePullPolicy: Always
         ports:
         - containerPort: 8080
