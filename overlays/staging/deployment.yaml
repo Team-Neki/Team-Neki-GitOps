@@ -24,7 +24,7 @@ spec:
     spec:
       containers:
       - name: yapp-app-staging
-        image: ghcr.io/team-neki/neki-api:1.0.0-e0eb22e
+        image: ghcr.io/team-neki/neki-api:1.0.0-00fb148
         imagePullPolicy: Always
         ports:
         - containerPort: 8080
