@@ -4,6 +4,8 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - deployment.yaml
+  # Flyway 마이그레이션 Job. 이름·이미지는 Team-Neki-Server deploy-migration-*.yml 이 갱신한다
+  - migration-job.yaml
   - notification-deployment.yaml
   - ingress.yaml
   - ingressroute-https.yaml
