@@ -6,12 +6,12 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: neki-migration-bootstrap
+  name: neki-migration-3a9324a-1
   namespace: staging
   labels:
     app: neki-migration
 spec:
-  suspend: true
+  suspend: false
   # 실패하면 다시 돌리지 않는다. 원인을 고친 뒤 워크플로를 다시 실행한다
   backoffLimit: 0
   # lock 대기 등으로 멈추면 15분 뒤 끝낸다. 연결이 끊기면 진행 중이던 마이그레이션 트랜잭션은 롤백된다
@@ -24,7 +24,7 @@ spec:
       restartPolicy: Never
       containers:
       - name: migration
-        image: ghcr.io/team-neki/neki-migration:bootstrap
+        image: ghcr.io/team-neki/neki-migration:1.0.0-3a9324a
         env:
         - name: TZ
           value: "Asia/Seoul"
