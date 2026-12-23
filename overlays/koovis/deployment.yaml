@@ -57,7 +57,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: koovis
-          image: ghcr.io/koosco/koovis:23f5d35
+          image: ghcr.io/koosco/koovis:0cd1f11
           imagePullPolicy: IfNotPresent
           env:
             - name: TZ
