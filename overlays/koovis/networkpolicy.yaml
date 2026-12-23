@@ -1,0 +1,51 @@
+# Koovis 파드의 네트워크 경계.
+# 엔진이 임의 명령을 실행할 수 있으므로 클러스터 내부(prod DB, 다른 파드, k8s API, kubelet)로는 못 나가게 하고
+# 인터넷과 DNS, 팀 서비스 HTTPS(Traefik 4641: Grafana, Sprint) 만 허용한다.
+# 들어오는 연결은 모두 막는다. 대시보드는 kubectl port-forward 로만 열고, port-forward 는 이 정책을 거치지 않는다.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: koovis
+  namespace: koovis
+spec:
+  podSelector:
+    matchLabels:
+      app: koovis
+  policyTypes:
+    - Ingress
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # *.suitestudy.com 은 CoreDNS hairpin 설정으로 노드 IP 로 풀리고, Traefik 으로 넘어간다.
+    - to:
+        - ipBlock:
+            cidr: 192.168.219.106/32
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - protocol: TCP
+          port: 4641
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 100.64.0.0/10
+              - 169.254.0.0/16
