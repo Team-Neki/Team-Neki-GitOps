@@ -36,7 +36,7 @@ flowchart LR
 
 ## 최초 배포 (PVC 부트스트랩)
 
-PVC가 비어 있으면 작업 디렉토리와 Codex 로그인이 없어 정상 동작하지 않습니다. `replicas: 0` 상태에서 같은 PVC를 붙인 임시 파드로 한 번 채웁니다.
+엔진 작업 디렉토리는 이미지의 `/app`이라 CLAUDE.md와 스킬은 배포만으로 바뀝니다. PVC에는 알림 분석용 Team-Neki clone과 MCP 설정 등이 들어가며, 비어 있으면 그 기능이 동작하지 않습니다. 파드는 시작할 때마다 Team-Neki clone을 fast-forward 합니다. Codex는 쓰지 않습니다(`AGENT_BACKEND=claude`). `replicas: 0` 상태에서 같은 PVC를 붙인 임시 파드로 한 번 채웁니다.
 
 1. 이 디렉토리를 main에 머지하고 `kubectl apply -f argocd/apps/koovis.yaml`. 위 Secret 세 개를 만듭니다.
 2. 임시 파드를 띄웁니다.
@@ -50,12 +50,10 @@ PVC가 비어 있으면 작업 디렉토리와 Codex 로그인이 없어 정상 
    ```
 3. 파드 안에서 채웁니다.
    - `gh auth setup-git`, `git config --global user.name/user.email`
-   - `git clone https://github.com/koosco/ai-agent ~/ai-agent` (`AGENT_WORK_DIR`)
    - 알림 분석 대상 Team-Neki 레포를 `~/team-neki/<레포>`에 clone (`ALERT_WORK_DIR`)
    - `~/.claude.json`의 `mcpServers`에 `grafana`(`/usr/local/bin/mcp-grafana`), `sprint`(`npx -y @neki-team/sprint-mcp@latest`)와 각 env
-   - PR 리뷰 스킬이 읽는 `~/.claude/skills/neki-pr-review`, `~/.claude/plugins/cache/{ponytail,openai-codex}`를 맥에서 `kubectl cp`
+   - PR 리뷰가 쓰는 ponytail 플러그인 `~/.claude/plugins/cache/ponytail`을 맥에서 `kubectl cp`. neki-pr-review 스킬과 `SOUL.md`는 이미지에 들어 있고 시작 스크립트가 `~/.claude`에 링크합니다
    - 개인 메모리 `~/.koovis/memory`, 사용량 `~/.koovis/data/usage`를 맥에서 `kubectl cp` (세션 파일은 맥의 Claude 세션을 가리키므로 옮기지 않습니다)
-   - `codex login --device-auth`로 Codex 로그인
 4. `kubectl -n koovis delete pod koovis-bootstrap`, 맥의 Koovis를 끄고 `deployment.yaml`의 `replicas`를 1로 올리는 커밋을 main에 반영합니다.
 
 ## 대시보드
