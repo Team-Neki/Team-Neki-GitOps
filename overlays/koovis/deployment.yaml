@@ -34,7 +34,7 @@ metadata:
     app: koovis
 spec:
   revisionHistoryLimit: 3
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
@@ -62,6 +62,9 @@ spec:
           env:
             - name: TZ
               value: Asia/Seoul
+            # Claude 구독만 쓴다. Codex 는 로그인하지 않으므로 자동 전환을 끈다.
+            - name: AGENT_BACKEND
+              value: claude
             # 엔진 작업 디렉토리 (PVC 에 clone 한 koosco/ai-agent)
             - name: AGENT_WORK_DIR
               value: /home/koovis/ai-agent
