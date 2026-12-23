@@ -65,9 +65,9 @@ spec:
             # Claude 구독만 쓴다. Codex 는 로그인하지 않으므로 자동 전환을 끈다.
             - name: AGENT_BACKEND
               value: claude
-            # 엔진 작업 디렉토리 (PVC 에 clone 한 koosco/ai-agent)
+            # 엔진 작업 디렉토리. 이미지 안의 koosco/ai-agent (CLAUDE.md, 스킬을 여기서 읽는다)
             - name: AGENT_WORK_DIR
-              value: /home/koovis/ai-agent
+              value: /app
             # 알림 분석이 보는 Team-Neki 레포 clone 위치
             - name: ALERT_WORK_DIR
               value: /home/koovis/team-neki
