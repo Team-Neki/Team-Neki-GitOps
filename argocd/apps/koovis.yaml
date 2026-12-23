@@ -1,0 +1,33 @@
+# Koovis (Discord AI 에이전트). 이미지 태그는 koosco/ai-agent 의 deploy 워크플로가 갱신한다.
+# Secret(koovis-env, koovis-github-app, ghcr-pull)은 git 에 없고 직접 적용한다. overlays/koovis/README.md 참고.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: koovis
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Team-Neki/Team-Neki-GitOps.git
+    targetRevision: main
+    path: overlays/koovis
+    directory:
+      exclude: '{*.example.yaml,README.md}'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: koovis
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - PruneLast=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m

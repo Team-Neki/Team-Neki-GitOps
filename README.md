@@ -54,6 +54,12 @@ gitops-k3s/
         ├── worker-base-job-template.json # work pool base job template (flow run Job 스펙)
         ├── secret.example.yaml     # DB 비밀번호 Secret 예시
         └── secret.yaml             # ⚠️ gitignore - 직접 관리 필요
+    └── koovis/                     # Koovis Discord AI 에이전트 (namespace: koovis, overlays/koovis/README.md)
+        ├── namespace.yaml
+        ├── deployment.yaml         # PVC + Deployment (이미지 태그는 koosco/ai-agent CI 가 갱신)
+        ├── networkpolicy.yaml      # 클러스터 내부 egress 차단
+        ├── secret.example.yaml     # koovis-env Secret 예시
+        └── secret.yaml             # ⚠️ gitignore - 직접 관리 필요
 ```
 
 ## 클러스터 인프라 (`cluster/`)
@@ -358,6 +364,7 @@ ArgoCD를 사용하지 않고 overlay를 직접 적용할 때도 위 이미지·
 | `overlays/staging/secret.yaml` | jasypt 암호화 키 | 서버에서 직접 `kubectl apply` |
 | `overlays/prefect/secret.yaml` | Prefect DB 비밀번호 | 서버에서 직접 `kubectl apply` |
 | `overlays/prod/admin-web-secret.yaml` | neki-admin-web 환경변수 전체 | 서버에서 직접 `kubectl apply` |
+| `overlays/koovis/secret.yaml` | Koovis 봇 토큰, GitHub PAT, Claude 토큰 등 | 서버에서 직접 `kubectl apply` |
 
 > TLS Secret(`tls-secret.yaml`)은 cert-manager의 Certificate로 대체되어 더 이상 사용하지 않습니다.
 
