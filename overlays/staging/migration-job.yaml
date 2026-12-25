@@ -6,7 +6,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: neki-migration-eab43ef-6
+  name: neki-migration-e303b8e-7
   namespace: staging
   labels:
     app: neki-migration
@@ -24,7 +24,7 @@ spec:
       restartPolicy: Never
       containers:
       - name: migration
-        image: ghcr.io/team-neki/neki-migration:1.0.0-eab43ef
+        image: ghcr.io/team-neki/neki-migration:1.0.0-e303b8e
         env:
         - name: TZ
           value: "Asia/Seoul"
