@@ -260,6 +260,26 @@ data:
 
                 🔎 **요청 상세 보기 (전체 로그·스택트레이스)** → <https://yapp-monitoring.suitestudy.com:4641/d/neki-api-request?orgId=1&var-request_id={{ .Labels.rid }}&from=now-6h&to=now>
                 {{ end }}
+      # API 응답 지연 알림 (BACKEND-308). discord-prod 와 같은 웹훅(같은 채널)에 형식만 다르게 보낸다
+      # settings 는 env 치환을 거치므로 템플릿에 $ 를 쓰려면 $$ 로 적는다
+      # .Values 는 instant 쿼리·math 식 값(A: p95 초, B: 5분 요청 수). 값이 NaN 이면 비어 있어 줄을 생략한다
+      - orgId: 1
+        name: discord-prod-latency
+        receivers:
+          - uid: discord_prod_latency
+            type: discord
+            settings:
+              url: ${DISCORD_WEBHOOK_URL}
+              title: '[prod] neki API 응답 지연{{ if eq .Status "resolved" }} 해소{{ end }}'
+              message: |
+                {{ range .Alerts }}**{{ if eq .Status "firing" }}발생{{ else }}해소{{ end }} · prod · neki API p95 응답시간**
+
+                > {{ .Annotations.summary }}
+
+                {{ .Annotations.description }}
+                {{ with .Values }}
+                **p95** `{{ printf "%.2f" (index . "A") }}s` · **5분 요청** `{{ printf "%.0f" (index . "B") }}건`
+                {{ end }}{{ end }}
   # 모든 알림을 Discord로 라우팅
   policies.yaml: |
     apiVersion: 1
@@ -270,6 +290,12 @@ data:
         group_wait: 10s
         group_interval: 1m
         repeat_interval: 30m
+        # service=neki-api (응답 지연 규칙) 만 latency 형식으로 보낸다. ERROR 로그 규칙은 기본 receiver 로 간다
+        routes:
+          - receiver: discord-prod-latency
+            object_matchers:
+              - ['service', '=', 'neki-api']
+            continue: false
   # neki-prod ERROR 로그 1건이라도 발생 시 알림
   rules.yaml: |
     apiVersion: 1
